@@ -607,3 +607,40 @@ func TestJuliaTimerOfAnEarlierRunDoesNotFireInTheNext(t *testing.T) {
 		t.Errorf("run 3: %q, error %q", got, e)
 	}
 }
+
+// Two runs that overlap do not share the kernel (go-notebook/playground#45): the
+// second waits for the first to end, and then starts from a Reset kernel, so it
+// does not see the first's variable. Without the run-level lock it took the
+// kernel while the first was evaluating, saw the variable, and the two ran in
+// one Main at once (a race, which -race reports).
+func TestJuliaOverlappingRunsDoNotShareTheKernel(t *testing.T) {
+	noKernel(t)
+	saved := JuliaLimits
+	JuliaLimits.MaxSteps = 2_000_000_000
+	t.Cleanup(func() { JuliaLimits = saved })
+
+	firstLoop := make(chan struct{}) // closed when run A's long cell has started
+	var once sync.Once
+	var a []Result
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		a = RunUpTo("```julia\nx = 1\n```\n```julia\ns = 0\nfor i in 1:300_000\n    global s += i\nend\ns\n```\n", -1,
+			func(cell int) {
+				if cell == 1 {
+					once.Do(func() { close(firstLoop) })
+				}
+			})
+	}()
+	<-firstLoop
+	b := Run("```julia\nx\n```\n")
+	wg.Wait()
+
+	if a[0].Error != "" || a[1].Error != "" {
+		t.Errorf("run A: %+v", a)
+	}
+	if !strings.Contains(b[0].Error, "UndefVarError") || strings.Contains(b[0].Error, "running a cell") {
+		t.Errorf("run B saw run A's x (or failed otherwise): %+v", b[0])
+	}
+}
