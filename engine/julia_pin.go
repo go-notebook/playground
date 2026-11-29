@@ -4,17 +4,17 @@ import "time"
 
 // The Base image the Julia core boots from: the release of go-embedded-julia
 // that ships it, and the SHA-256 of its julia-image-<Version>.bin asset
-// (25,743,540 bytes; about 7.8 MB gzipped). The digest is pinned here as
+// (25,743,549 bytes; about 7.5 MB gzipped). The digest is pinned here as
 // go.sum pins a module, and the kernel checks it over the bytes before it
 // decodes them (interp.LoadOptions.Digest). They are go-notebook's jcells.Version
 // and jcells.Digest, which a test holds equal (julia_test.go).
 const (
-	JuliaImageVersion = "v0.26.0"
-	JuliaImageDigest  = "20c364d840d0112624ba0a76d934ee12bb01578dafee894054e17d4a847ee231"
+	JuliaImageVersion = "v0.27.0"
+	JuliaImageDigest  = "7df48f40be188d010e47438654d09570997903834ec851ef4884c14afdc2144b"
 	// JuliaImageSize is the image's size in bytes: what the page expects to
 	// decompress, so that a truncated or inflated download is refused before
 	// the digest is computed.
-	JuliaImageSize = 25_743_540
+	JuliaImageSize = 25_743_549
 )
 
 // JuliaLimits bound what one Julia cell may use in the page, as RLimits bound R's:
