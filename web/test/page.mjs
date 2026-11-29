@@ -617,13 +617,12 @@ const codeState = (page) =>
 // every change to it).
 // (The expression is written out where it is used: it runs in the page.)
 
-// EXPECTED TO FAIL, go-notebook/playground#40: Shift+Enter sent right after
-// the first keystroke into a new cell, while the focus is still on the
-// editor's a11y mirror, inserts a line break into the cell although the page
-// prevented the key. This reproduces it with no wait. It reproduces on most
-// runs, so up to 3 are tried; the check passes (XFAIL) when one does, and
-// FAILS when none does, which means the bug was fixed (or this no longer
-// reaches it): then drop this check and the wait in editingChecks.
+// go-notebook/playground#40: Shift+Enter sent right after the first keystroke
+// into a new cell, while the focus is still on the editor's a11y mirror, must
+// run the cell and not insert a line break, since the page prevents the key
+// (webcanvas's mirror ignored defaultPrevented until v0.17.1). No wait for the
+// text layer. The race window is about 100 ms and it hit on most runs before
+// the fix, so it is tried 3 times: any line break fails.
 async function shiftEnterRace(page) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     await openFile(page, 'race.md', '```go\nx := 1\n```\n');
@@ -635,12 +634,12 @@ async function shiftEnterRace(page) {
     await page.keyboard.press('Shift+Enter'); // no wait
     await page.waitForTimeout(1000);
     const text = await page.evaluate(() => [...document.querySelectorAll('#notebook .cell[data-lang]')].pop().querySelector('textarea').value);
-    if (text === 'x * 2\n') {
-      console.log(`XFAIL (#40): Shift+Enter with no wait inserted a line break (attempt ${attempt})`);
+    if (text !== 'x * 2') {
+      fail(`playground#40: Shift+Enter with no wait left the cell as ${JSON.stringify(text)} (attempt ${attempt}), want "x * 2"`);
       return;
     }
   }
-  fail('playground#40 did not reproduce in 3 attempts: Shift+Enter no longer inserts a line break (fixed? remove this expected-to-fail check)');
+  console.log('Shift+Enter with no wait after the first keystroke: no line break (3 attempts)');
 }
 
 // A visitor adds a Ruby cell, types into it, runs it, makes it Go, deletes
@@ -695,15 +694,7 @@ async function editingChecks(page) {
   if (!/^editing/.test(mode)) fail('a cell being edited does not say so: ' + mode);
   await page.keyboard.type('x * 2');
   await settle(page);
-  // The editor's first keystroke hands the focus from its a11y mirror to its
-  // text layer, about 100-200 ms later; a Shift+Enter that lands before that
-  // inserts a line break (a person does not type that fast; the typed text is
-  // not at risk). Wait for the layer, as browsertest/ does.
-  await page.waitForFunction((ed) => {
-    const a = document.activeElement;
-    return !!a && (ed ? a.hasAttribute('data-webcanvas-layer') : a.tagName === 'TEXTAREA');
-  }, expectEditor);
-  await page.keyboard.press('Shift+Enter'); // run it, and move on
+  await page.keyboard.press('Shift+Enter'); // run it, and move on (no wait: playground#40)
   await waitDone(page);
   let cells = await codeState(page);
   console.log('after adding a Ruby cell: ' + JSON.stringify(cells));
@@ -922,10 +913,6 @@ async function juliaChecks(name) {
     }, expectEditor);
     await page.keyboard.type('6 * 7');
     await settle(page);
-    await page.waitForFunction((ed) => {
-      const a = document.activeElement;
-      return !!a && (ed ? a.hasAttribute('data-webcanvas-layer') : a.tagName === 'TEXTAREA');
-    }, expectEditor);
     await page.keyboard.press('Shift+Enter');
     await waitDone(page);
     cells = await codeState(page);
