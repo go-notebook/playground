@@ -59,7 +59,16 @@ var pinned, _ = interp.ParseDigest(JuliaImageDigest)
 // v0.19.0), which puts it back as it was booted, in milliseconds and without
 // the memory a second boot keeps in the instance (about 250 MiB each, and the
 // twelfth boot ran out of the 4 GiB).
+//
+// runMu is held by a run from its first Julia cell (takeKernel) to closeJulia:
+// the kernel has one Main, so two runs that overlap would evaluate in it at
+// once (a data race in the interpreter, go-notebook/playground#45). The second
+// run waits, and then starts from a Reset kernel, as if it had come after the
+// first. It waits rather than fails, so that a caller that overlaps two runs
+// gets two answers; the page's runs are serial and never wait. kernMu guards the
+// fields below and is never held across a cell.
 var (
+	runMu  sync.Mutex
 	kernMu sync.Mutex
 	kern   *interp.Kernel
 	// dirty: a cell has run in kern since it was booted or last reset.
@@ -142,6 +151,7 @@ func (s *session) closeJulia() {
 		dirty = true
 		kernMu.Unlock()
 		s.j = nil
+		runMu.Unlock()
 	}
 }
 
@@ -153,8 +163,10 @@ func (s *session) closeJulia() {
 // Julia's own tree and its environment is empty.
 func (s *session) jCell(src string) (output string, shown []map[string]string, errText string) {
 	if s.j == nil {
+		runMu.Lock() // until closeJulia: a run that overlaps this one waits for it
 		k, err := takeKernel()
 		if err != nil {
+			runMu.Unlock()
 			return "", nil, "the Julia kernel could not start: " + err.Error()
 		}
 		s.j = &jSide{k: k}
