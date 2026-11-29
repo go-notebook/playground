@@ -441,6 +441,25 @@ func TestJuliaLinearSolveRunsInTheLimits(t *testing.T) {
 	}
 }
 
+// A @generated function's body runs, and SHA-256 gives the FIPS 180-4 digest,
+// in the page's limits (JuliaLimits, unchanged) since go-embedded-julia v0.26.0
+// (#128). The expectation is the standard's example vector for "abc".
+func TestJuliaGeneratedAndSHA256RunInTheLimits(t *testing.T) {
+	noKernel(t)
+	res := Run("```julia\n@generated function gen1(x)\n    :(x + 1)\nend\nprintln(gen1(1))\n```\n\n```julia\nusing SHA\nprintln(bytes2hex(sha256(\"abc\")))\n```\n")
+	if len(res) != 2 {
+		t.Fatalf("%d results, want 2", len(res))
+	}
+	for i, want := range []string{"2", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"} {
+		if res[i].Error != "" {
+			t.Fatalf("cell %d failed: %s", i, res[i].Error)
+		}
+		if got := strings.TrimSpace(res[i].Output); got != want {
+			t.Errorf("cell %d printed %q, want %q", i, got, want)
+		}
+	}
+}
+
 // Each run starts as the first of a kernel just booted: a global of the run
 // before is gone, a struct and a constant are defined again, a seeded run does
 // not change the first draw of the next, and no worker replacement is owed.

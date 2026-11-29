@@ -977,6 +977,19 @@ async function juliaChecks(name) {
     }
     console.log(`Julia linear algebra: one notebook of the three cells ${laMs.toFixed(0)} ms; each cell alone: ${lone.join(', ')}`);
 
+    // 1c''. go-embedded-julia v0.26.0: the body of a @generated function runs,
+    // and SHA-256 gives the FIPS 180-4 digest (the standard's vector for "abc"),
+    // both inside the page's limits. Exact text: a hash has no tolerance.
+    const SHA_ABC = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+    const genMs = await ranMs(page, () => openFile(page, 'gensha.md', '```julia\n@generated function gen1(x)\n    :(x + 1)\nend\ngen1(1)\n```\n\n```julia\nusing SHA\nbytes2hex(sha256("abc"))\n```\n'));
+    cells = await codeState(page);
+    if (cells.length !== 2) fail('Julia @generated and SHA-256: ' + cells.length + ' cells, want 2: ' + JSON.stringify(cells));
+    else {
+      if (cells[0].out.trim() !== '2') fail('Julia @generated gen1(1): ' + JSON.stringify(cells[0].out) + ', want 2');
+      if (cells[1].out.trim() !== `"${SHA_ABC}"`) fail('Julia sha256("abc"): ' + JSON.stringify(cells[1].out) + `, want "${SHA_ABC}"`);
+    }
+    console.log(`Julia @generated and SHA-256: one notebook of two cells ${genMs.toFixed(0)} ms`);
+
     // 1d. Runs with calls in flight. A burst of calls is kept in flight while the
     // run ends and runs follow at once: every one must work, and none replaces the
     // worker (a Reset keeps the instance).
