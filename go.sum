@@ -210,8 +210,8 @@ github.com/go-embedded-c/c v0.2.1 h1:LCNcLHJ1T3Ry0adJwO+jK9RnoFwrMd6yR/0bb0muHIc
 github.com/go-embedded-c/c v0.2.1/go.mod h1:MhuXRqUtTZTUnm/3fVjho1HiL6QCFylChzOQ+Tu9eiQ=
 github.com/go-embedded-fortran/fortran v0.31.0 h1:NgpTZRvNl66ZhFbFx0Xbwuuz4C5k7+d6p2m2/XN7Dlo=
 github.com/go-embedded-fortran/fortran v0.31.0/go.mod h1:UUtUFdyuO7fWnDoBjbjGZNGXg7bH2fW2DLp1D4QOAkg=
-github.com/go-embedded-julia/julia v0.27.0 h1:CaFlrzqvboh3NGxkQdmMAOSuCvst1oBk7po8BBw/n/E=
-github.com/go-embedded-julia/julia v0.27.0/go.mod h1:0RxYdp1f6aJDXwmTpHIHZUR8yT5DJD24B9zp8Jhl09U=
+github.com/go-embedded-julia/julia v0.28.0 h1:QvzSYLU/+O5XkwIjDLhprwmvb4z7PR4if6tKG6vK5yc=
+github.com/go-embedded-julia/julia v0.28.0/go.mod h1:0RxYdp1f6aJDXwmTpHIHZUR8yT5DJD24B9zp8Jhl09U=
 github.com/go-embedded-r/r v0.22.0 h1:hq6WHM/6mD6EPHS0xQfpxX9cWRF8Z7VIdttrT8wggQo=
 github.com/go-embedded-r/r v0.22.0/go.mod h1:BTArmDboiqM4eMHnw1YSt84+z8wTG7+gVvmE51tarEI=
 github.com/go-embedded-r/tre v0.1.3 h1:MuHk9dLUO51F6kr7j8mnu01bUMVBmOpVlrmO16qObjo=
@@ -269,8 +269,8 @@ github.com/go-ndarray/ndarray v0.44.0 h1:gPlhI/zp+g6pdkVzQTkwGidfljDMAXOwnjuJ/pn
 github.com/go-ndarray/ndarray v0.44.0/go.mod h1:9Xc6/jtUvvtoGKLCQjS5hGvohOW6cb6KWkrlDBBCQCo=
 github.com/go-nokogiri/nokogiri v0.1.0 h1:3Q3BewGHK16Bt34ggJeyf9xeIMJyA3dmfbIxARPgR9U=
 github.com/go-nokogiri/nokogiri v0.1.0/go.mod h1:zjghooYIK8Xfg+fL4/OUhROslx51xGsM3JKtB2TI0tg=
-github.com/go-notebook/notebook v0.26.0 h1:ohnqHDXoCtCI+JEr9Qt/RCG9SeNFr8wIR9jyCCiIdLk=
-github.com/go-notebook/notebook v0.26.0/go.mod h1:03fb5nfROAFSgld2xggw7w2PDvutY7vtIFLOt9ZK3hQ=
+github.com/go-notebook/notebook v0.27.0 h1:cYO17q+4bMAPJX9zqR09Ad/cfkT7vPtst86Ji7vTOxc=
+github.com/go-notebook/notebook v0.27.0/go.mod h1:8twmR0gZpCxByZufUU24klShiBEwx1AzNs1FJyQEw28=
 github.com/go-numerics/integrate v0.2.0 h1:IkJhDimTc7nQETCixEvbbHhtOF36GbANBKJI3mJB3Kw=
 github.com/go-numerics/integrate v0.2.0/go.mod h1:ABjpcWy8ZSOg8j6S+7YRsvMJ2LpVkH4E64/CGet2gCw=
 github.com/go-numerics/optimize v0.6.0 h1:7QjTy+M+PclufHFwIo5PrxReU397BvX0ys/ZIJ+kkSo=
