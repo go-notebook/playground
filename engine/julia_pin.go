@@ -9,8 +9,8 @@ import "time"
 // decodes them (interp.LoadOptions.Digest). They are go-notebook's jcells.Version
 // and jcells.Digest, which a test holds equal (julia_test.go).
 const (
-	JuliaImageVersion = "v0.28.0"
-	JuliaImageDigest  = "ed35622426338902f3fd5bf512a5cec97b3c8531b66e52621c094dc13d0d042d"
+	JuliaImageVersion = "v0.29.0"
+	JuliaImageDigest  = "6f1aaf837f279eca58436ac1a3fdd59f64d3f7212dcb0b8361a0b33b6ef4cdd5"
 	// JuliaImageSize is the image's size in bytes: what the page expects to
 	// decompress, so that a truncated or inflated download is refused before
 	// the digest is computed.

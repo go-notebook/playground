@@ -3,10 +3,10 @@ module github.com/go-notebook/playground
 go 1.27.3
 
 require (
-	github.com/go-embedded-julia/julia v0.28.0
+	github.com/go-embedded-julia/julia v0.29.0
 	github.com/go-fleettools/landingkit v0.18.0
 	github.com/go-ndarray/ndarray v0.44.0
-	github.com/go-notebook/notebook v0.27.0
+	github.com/go-notebook/notebook v0.27.1
 	github.com/go-numerics/integrate v0.2.0
 	github.com/go-numerics/optimize v0.6.0
 	github.com/go-numerics/special v0.5.3
