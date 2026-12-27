@@ -48,16 +48,18 @@ jobs:
           GOOS=js GOARCH=wasm go build -tags ruby,rbgo_core,julia -o /dev/null ./cmd/playground
           # The code editor, which the page loads on its main thread.
           GOOS=js GOARCH=wasm go vet ./cmd/editor && GOOS=js GOARCH=wasm go build -o /dev/null ./cmd/editor
-      - name: Test + 100% coverage gate
+      - name: Test
         shell: bash
         run: |
           COVERPKG=$(go list ./... | grep -v /internal/yaegi/ | paste -sd, -)
           go test -race -timeout 30m -coverpkg="$COVERPKG" -coverprofile=cover.out ./...
-          go tool cover -func=cover.out | tail -n 25
-          cov=$(go tool cover -func=cover.out | tail -1 | awk '{print $3}' | tr -d '%')
-          echo "coverage: ${cov}%"
-          awk -v t="$cov" 'BEGIN { exit !(t+0 >= 100.0) }' || {
-            echo "::error::coverage ${cov}% < 100%"; exit 1; }
+      # Not `go tool cover -func | tail -1`: that total is rounded to one
+      # decimal, so up to ~1 statement in 2000 missed still reads 100.0%.
+      # covblocks (go-fleettools/fleettools) counts blocks, names each one no
+      # test ran, and fails on an empty profile.
+      - name: 100% coverage gate
+        shell: bash
+        run: env "$(go -C "${{ github.workspace }}/tools/covblocks" tool -n github.com/go-fleettools/fleettools/cmd/covblocks)" --max 0 cover.out
 
   generated:
     name: the symbol tables are what go generate writes
